@@ -12,22 +12,28 @@ export default function AdminOverview() {
 
   if (!data) return <div style={{ opacity: 0.5 }}>Đang tải...</div>
 
+  const stats = [
+    { label: 'Doanh thu', value: formatVND(data.revenue), color: '#06D6A0', icon: '💰', bg: '#f0f9f6' },
+    { label: 'Đơn hàng', value: String(data.order_count), color: '#118AB2', icon: '🧾', bg: '#f0f7fb' },
+    { label: 'Hàng sắp hết', value: String(data.low_stock.length), color: data.low_stock.length > 0 ? '#EF476F' : '#06D6A0', icon: '⚠️', bg: data.low_stock.length > 0 ? '#fce4ec' : '#f0f9f6' },
+  ]
+
   return (
     <div>
-      <h1 style={{ marginBottom: 24 }}>Tổng quan</h1>
+      <h1 style={{ marginBottom: 6, fontSize: '1.4rem', fontWeight: 800 }}>Tổng quan</h1>
+      <p style={{ color: '#7a9aa5', fontSize: '0.88rem', marginBottom: 24 }}>Dữ liệu thời gian thực</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 32 }}>
-        <div className="card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: 6 }}>Doanh thu</div>
-          <div style={{ fontFamily: 'JetBrains Mono', fontSize: '1.4rem', fontWeight: 700 }}>{formatVND(data.revenue)}</div>
-        </div>
-        <div className="card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: 6 }}>Đơn hàng</div>
-          <div style={{ fontFamily: 'JetBrains Mono', fontSize: '1.4rem', fontWeight: 700 }}>{data.order_count}</div>
-        </div>
-        <div className="card" style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: 6 }}>Hàng sắp hết</div>
-          <div style={{ fontFamily: 'JetBrains Mono', fontSize: '1.4rem', fontWeight: 700 }}>{data.low_stock.length}</div>
-        </div>
+        {stats.map(s => (
+          <div key={s.label} style={{ background: 'var(--color-panel)', borderRadius: 14, padding: '18px 20px', boxShadow: '0 1px 4px rgba(7,59,76,0.06)', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 12, background: s.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', flexShrink: 0 }}>
+              {s.icon}
+            </div>
+            <div>
+              <div style={{ fontSize: '0.78rem', color: '#7a9aa5', fontWeight: 600, marginBottom: 3 }}>{s.label}</div>
+              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '1.15rem', fontWeight: 800, color: s.color }}>{s.value}</div>
+            </div>
+          </div>
+        ))}
       </div>
 
       {data.low_stock.length > 0 && (

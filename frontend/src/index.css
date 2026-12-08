@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
   --color-primary: #06D6A0;
@@ -17,7 +17,7 @@
   --grade-c: #F78C6B;
   --grade-parts: #EF476F;
 
-  font-family: 'Instrument Sans', sans-serif;
+  font-family: 'Instrument Sans', 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 16px;
   color: var(--color-text);
   background: var(--color-bg);
@@ -31,7 +31,7 @@ a { color: inherit; text-decoration: none; }
 
 button { font-family: inherit; cursor: pointer; }
 
-h1, h2, h3, h4 { font-family: 'Instrument Sans', sans-serif; margin: 0; }
+h1, h2, h3, h4 { font-family: 'Instrument Sans', 'Inter', system-ui, -apple-system, sans-serif; margin: 0; }
 
 /* ── buttons ── */
 .btn {
@@ -167,13 +167,12 @@ input.error, select.error { border-color: var(--color-highlight); }
 }
 .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
 .hero-tagline {
-  font-family: 'Instrument Serif', serif;
-  font-style: italic;
   color: var(--color-sea-mist);
   opacity: 0.7;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   margin-bottom: 8px;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  font-style: italic;
 }
 .hero-title {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
