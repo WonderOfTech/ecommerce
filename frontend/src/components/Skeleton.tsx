@@ -57,6 +57,45 @@ export function ProductCardSkeleton() {
   )
 }
 
+// Table row skeleton — matches admin Orders / Products table
+export function TableRowSkeleton({ cols }: { cols: number[] }) {
+  return (
+    <tr>
+      {cols.map((w, i) => (
+        <td key={i} style={{ padding: '12px 12px' }}>
+          <Skeleton height={14} width={`${w}%`} />
+        </td>
+      ))}
+    </tr>
+  )
+}
+
+// Admin Orders table skeleton
+export function AdminOrdersSkeleton() {
+  // col widths mirror: code, customer, total, status, date, expand
+  const colWidths = [70, 80, 65, 75, 60, 20]
+  return (
+    <tbody>
+      {Array.from({ length: 5 }).map((_, i) => (
+        <TableRowSkeleton key={i} cols={colWidths} />
+      ))}
+    </tbody>
+  )
+}
+
+// Admin Products table skeleton
+export function AdminProductsSkeleton() {
+  // col widths mirror: name, category, grade, battery, price, stock, actions
+  const colWidths = [75, 60, 30, 35, 65, 25, 50]
+  return (
+    <tbody>
+      {Array.from({ length: 6 }).map((_, i) => (
+        <TableRowSkeleton key={i} cols={colWidths} />
+      ))}
+    </tbody>
+  )
+}
+
 // Product detail skeleton
 export function ProductDetailSkeleton() {
   return (

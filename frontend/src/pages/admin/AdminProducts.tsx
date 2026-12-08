@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../../api'
 import type { Product } from '../../types'
 import { formatVND, CATEGORIES, GRADES } from '../../utils'
+import { AdminProductsSkeleton } from '../../components/Skeleton'
 
 const EMPTY: Omit<Product, 'id'> = {
   name: '', category: 'laptop', grade: 'A', battery: null,
@@ -10,6 +11,7 @@ const EMPTY: Omit<Product, 'id'> = {
 
 export default function AdminProducts() {
   const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<Product | null>(null)
   const [form, setForm] = useState<Omit<Product, 'id'>>(EMPTY)
   const [showForm, setShowForm] = useState(false)
@@ -19,7 +21,9 @@ export default function AdminProducts() {
   useEffect(() => { load() }, [])
 
   async function load() {
+    setLoading(true)
     setProducts(await fetchProducts())
+    setLoading(false)
   }
 
   function openAdd() {
@@ -145,33 +149,42 @@ export default function AdminProducts() {
         </div>
       )}
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
-        <thead>
-          <tr style={{ borderBottom: '2px solid #e0e0e0' }}>
-            {['Tên', 'Danh mục', 'Grade', 'Pin', 'Giá', 'Kho', ''].map(h => (
-              <th key={h} style={{ textAlign: 'left', padding: '8px 12px' }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {products.map(p => (
-            <tr key={p.id} style={{ borderBottom: '1px solid #f0f0f0' }}>
-              <td style={{ padding: '8px 12px', fontWeight: 500 }}>{p.name}</td>
-              <td style={{ padding: '8px 12px' }}>{CATEGORIES.find(c => c.slug === p.category)?.name ?? p.category}</td>
-              <td style={{ padding: '8px 12px' }}><span className={`badge badge-${p.grade}`}>{p.grade}</span></td>
-              <td style={{ padding: '8px 12px', fontFamily: 'JetBrains Mono' }}>{p.battery != null ? `${p.battery}%` : '—'}</td>
-              <td style={{ padding: '8px 12px', fontFamily: 'JetBrains Mono' }}>{formatVND(p.price)}</td>
-              <td style={{ padding: '8px 12px', fontFamily: 'JetBrains Mono', color: p.stock === 0 ? 'var(--color-highlight)' : 'inherit', fontWeight: p.stock === 0 ? 700 : 400 }}>{p.stock}</td>
-              <td style={{ padding: '8px 12px' }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn btn-ghost" style={{ padding: '4px 12px', fontSize: '0.82rem' }} onClick={() => openEdit(p)}>Sửa</button>
-                  <button className="btn btn-danger" style={{ padding: '4px 12px', fontSize: '0.82rem' }} onClick={() => setDeleteConfirm(p.id)}>Xóa</button>
-                </div>
-              </td>
+      <div style={{ background: 'var(--color-panel)', borderRadius: 14, boxShadow: '0 1px 4px rgba(7,59,76,0.06)', overflow: 'hidden' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
+          <thead>
+            <tr style={{ borderBottom: '2px solid #e8f0f2', background: '#fafcfd' }}>
+              {['Tên', 'Danh mục', 'Grade', 'Pin', 'Giá', 'Kho', ''].map(h => (
+                <th key={h} style={{ textAlign: 'left', padding: '12px 14px', fontSize: '0.78rem', fontWeight: 700, color: '#7a9aa5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{h}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          {loading ? (
+            <AdminProductsSkeleton />
+          ) : (
+            <tbody>
+              {products.map(p => (
+                <tr key={p.id} style={{ borderBottom: '1px solid #f0f4f5', transition: 'background 0.1s' }}
+                  onMouseEnter={e => (e.currentTarget as HTMLTableRowElement).style.background = '#fafcfd'}
+                  onMouseLeave={e => (e.currentTarget as HTMLTableRowElement).style.background = ''}
+                >
+                  <td style={{ padding: '12px 14px', fontWeight: 600, fontSize: '0.88rem' }}>{p.name}</td>
+                  <td style={{ padding: '12px 14px', fontSize: '0.88rem', color: '#7a9aa5' }}>{CATEGORIES.find(c => c.slug === p.category)?.name ?? p.category}</td>
+                  <td style={{ padding: '12px 14px' }}><span className={`badge badge-${p.grade}`}>{p.grade}</span></td>
+                  <td style={{ padding: '12px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.85rem' }}>{p.battery != null ? `${p.battery}%` : '—'}</td>
+                  <td style={{ padding: '12px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.85rem' }}>{formatVND(p.price)}</td>
+                  <td style={{ padding: '12px 14px', fontFamily: 'JetBrains Mono, monospace', fontSize: '0.88rem', color: p.stock === 0 ? 'var(--color-highlight)' : 'inherit', fontWeight: p.stock === 0 ? 700 : 400 }}>{p.stock}</td>
+                  <td style={{ padding: '12px 14px' }}>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button className="btn btn-ghost" style={{ padding: '4px 12px', fontSize: '0.8rem' }} onClick={() => openEdit(p)}>Sửa</button>
+                      <button className="btn btn-danger" style={{ padding: '4px 12px', fontSize: '0.8rem' }} onClick={() => setDeleteConfirm(p.id)}>Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          )}
+        </table>
+      </div>
     </div>
   )
 }
