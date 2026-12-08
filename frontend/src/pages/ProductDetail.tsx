@@ -4,6 +4,7 @@ import { fetchProduct } from '../api'
 import type { Product } from '../types'
 import { formatVND, GRADE_LABELS } from '../utils'
 import { useCart } from '../CartContext'
+import { useToast } from '../components/Toast'
 import { ProductDetailSkeleton } from '../components/Skeleton'
 
 const GRADE_COLORS: Record<string, { bg: string; color: string }> = {
@@ -19,6 +20,7 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1)
   const [added, setAdded] = useState(false)
   const { addToCart } = useCart()
+  const { show: showToast } = useToast()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -40,6 +42,7 @@ export default function ProductDetail() {
   function handleAdd() {
     if (!product || isSoldOut) return
     addToCart(product, qty)
+    showToast(`Đã thêm ${qty} × ${product.name} vào giỏ`)
     setAdded(true)
     setTimeout(() => setAdded(false), 2000)
   }

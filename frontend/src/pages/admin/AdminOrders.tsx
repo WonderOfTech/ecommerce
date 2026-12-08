@@ -3,6 +3,7 @@ import { fetchOrders, updateOrderStatus } from '../../api'
 import type { Order } from '../../types'
 import { formatVND } from '../../utils'
 import { AdminOrdersSkeleton } from '../../components/Skeleton'
+import { useToast } from '../../components/Toast'
 
 const STATUS_LABELS: Record<string, string> = {
   New: 'Mới', Shipping: 'Đang giao', Completed: 'Hoàn thành', Cancelled: 'Đã hủy',
@@ -13,6 +14,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [expanded, setExpanded] = useState<string | null>(null)
+  const { show: showToast } = useToast()
 
   useEffect(() => {
     fetchOrders().then(setOrders).finally(() => setLoading(false))
@@ -21,6 +23,7 @@ export default function AdminOrders() {
   async function handleStatusChange(id: string, status: string) {
     const updated = await updateOrderStatus(id, status)
     setOrders(prev => prev.map(o => o.id === id ? { ...o, status: updated.status } : o))
+    showToast(`Đã cập nhật trạng thái: ${STATUS_LABELS[status]}`, 'info')
   }
 
   const HEADERS = ['Mã đơn', 'Khách', 'Tổng', 'Trạng thái', 'Ngày tạo', '']

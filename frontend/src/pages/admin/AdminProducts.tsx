@@ -3,6 +3,7 @@ import { fetchProducts, createProduct, updateProduct, deleteProduct } from '../.
 import type { Product } from '../../types'
 import { formatVND, CATEGORIES, GRADES } from '../../utils'
 import { AdminProductsSkeleton } from '../../components/Skeleton'
+import { useToast } from '../../components/Toast'
 
 const EMPTY: Omit<Product, 'id'> = {
   name: '', category: 'laptop', grade: 'A', battery: null,
@@ -17,6 +18,7 @@ export default function AdminProducts() {
   const [showForm, setShowForm] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const { show: showToast } = useToast()
 
   useEffect(() => { load() }, [])
 
@@ -47,8 +49,10 @@ export default function AdminProducts() {
     try {
       if (editing) {
         await updateProduct(editing.id, form)
+        showToast(`Đã cập nhật: ${form.name}`, 'success')
       } else {
         await createProduct(form)
+        showToast(`Đã thêm: ${form.name}`, 'success')
       }
       setShowForm(false)
       await load()
@@ -58,8 +62,10 @@ export default function AdminProducts() {
   }
 
   async function handleDelete(id: string) {
+    const name = products.find(p => p.id === id)?.name ?? ''
     await deleteProduct(id)
     setDeleteConfirm(null)
+    showToast(`Đã xóa: ${name}`, 'error')
     await load()
   }
 

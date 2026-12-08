@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { CartProvider } from './CartContext'
+import { ToastProvider } from './components/Toast'
 import Header from './components/Header'
 import PageTransition from './components/PageTransition'
 import Home from './pages/Home'
@@ -38,10 +39,12 @@ function AnimatedRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <Header />
-        <AnimatedRoutes />
-      </CartProvider>
+      <ToastProvider>
+        <CartProvider>
+          <Header />
+          <AnimatedRoutes />
+        </CartProvider>
+      </ToastProvider>
     </BrowserRouter>
   )
 }

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCart } from '../CartContext'
 import { placeOrder } from '../api'
 import { formatVND, calcShipping, validatePhone, validateEmail } from '../utils'
+import { useToast } from '../components/Toast'
 
 interface FormData {
   customer_name: string
@@ -63,6 +64,7 @@ function StepBar({ current }: { current: 1 | 2 | 3 }) {
 export default function Checkout() {
   const { items, clearCart } = useCart()
   const navigate = useNavigate()
+  const { show: showToast } = useToast()
   const [form, setForm] = useState<FormData>({
     customer_name: '', customer_phone: '', customer_email: '', customer_address: '',
   })
@@ -108,6 +110,7 @@ export default function Checkout() {
         lines: items.map(i => ({ product_id: i.product.id, quantity: i.quantity })),
       })
       clearCart()
+      showToast('Đặt hàng thành công!')
       navigate('/order-confirmed', { state: result })
     } catch (err: unknown) {
       setServerError(err instanceof Error ? err.message : 'Đặt hàng thất bại')
