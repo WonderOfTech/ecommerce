@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { fetchProducts } from '../api'
 import type { Product } from '../types'
 import { CATEGORIES, GRADES, formatVND } from '../utils'
+import { ProductCardSkeleton } from '../components/Skeleton'
 
 function ProductCard({ product }: { product: Product }) {
   const isSoldOut = product.stock === 0
@@ -147,7 +148,9 @@ export default function Home() {
       {/* Grid */}
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 28px 48px' }}>
         {loading ? (
-          <div style={{ textAlign: 'center', padding: 80, opacity: 0.4, fontSize: '0.95rem' }}>Đang tải...</div>
+          <div className="grid-3">
+            {Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+          </div>
         ) : products.length === 0 ? (
           <div style={{ textAlign: 'center', padding: 80 }}>
             <div style={{ fontSize: '2.5rem', marginBottom: 12 }}>🔍</div>

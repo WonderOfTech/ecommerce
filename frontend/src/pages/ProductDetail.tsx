@@ -4,6 +4,7 @@ import { fetchProduct } from '../api'
 import type { Product } from '../types'
 import { formatVND, GRADE_LABELS } from '../utils'
 import { useCart } from '../CartContext'
+import { ProductDetailSkeleton } from '../components/Skeleton'
 
 const GRADE_COLORS: Record<string, { bg: string; color: string }> = {
   A: { bg: '#06D6A0', color: '#073B4C' },
@@ -26,7 +27,11 @@ export default function ProductDetail() {
   }, [id])
 
   if (!product) return (
-    <div style={{ padding: 80, textAlign: 'center', opacity: 0.4, fontSize: '0.95rem' }}>Đang tải...</div>
+    <main style={{ padding: '36px 0 60px' }}>
+      <div className="page-wrap">
+        <ProductDetailSkeleton />
+      </div>
+    </main>
   )
 
   const isSoldOut = product.stock === 0
