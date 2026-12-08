@@ -5,6 +5,13 @@ import type { Product } from '../types'
 import { formatVND, GRADE_LABELS } from '../utils'
 import { useCart } from '../CartContext'
 
+const GRADE_COLORS: Record<string, { bg: string; color: string }> = {
+  A: { bg: '#06D6A0', color: '#073B4C' },
+  B: { bg: '#FFC145', color: '#073B4C' },
+  C: { bg: '#F78C6B', color: '#073B4C' },
+  Parts: { bg: '#EF476F', color: 'white' },
+}
+
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>()
   const [product, setProduct] = useState<Product | null>(null)
@@ -18,9 +25,12 @@ export default function ProductDetail() {
     fetchProduct(id).then(setProduct).catch(() => navigate('/'))
   }, [id])
 
-  if (!product) return <div style={{ padding: 60, textAlign: 'center', opacity: 0.5 }}>Đang tải...</div>
+  if (!product) return (
+    <div style={{ padding: 80, textAlign: 'center', opacity: 0.4, fontSize: '0.95rem' }}>Đang tải...</div>
+  )
 
   const isSoldOut = product.stock === 0
+  const gc = GRADE_COLORS[product.grade] ?? GRADE_COLORS.A
 
   function handleAdd() {
     if (!product || isSoldOut) return
@@ -30,70 +40,137 @@ export default function ProductDetail() {
   }
 
   return (
-    <main style={{ padding: '32px 24px' }}>
+    <main style={{ padding: '36px 0 60px' }}>
       <div className="page-wrap">
-        <button className="btn btn-ghost" style={{ marginBottom: 20 }} onClick={() => navigate(-1)}>← Quay lại</button>
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 40 }}>
+        <button
+          className="btn btn-ghost"
+          style={{ marginBottom: 24, fontSize: '0.87rem' }}
+          onClick={() => navigate(-1)}
+        >← Quay lại</button>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, alignItems: 'start' }}>
           {/* Image */}
-          <div style={{ borderRadius: 12, overflow: 'hidden', background: '#f0f4f5', aspectRatio: '4/3' }}>
+          <div style={{
+            borderRadius: 16,
+            overflow: 'hidden',
+            aspectRatio: '4/3',
+            background: '#e8f0f2',
+            boxShadow: '0 2px 20px rgba(7,59,76,0.1)',
+          }}>
             {product.image ? (
-              <img src={`/seed/${product.image}`} alt={product.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img
+                src={`/seed/${product.image}`}
+                alt={product.name}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
             ) : (
-              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '4rem' }}>📦</div>
+              <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '5rem', color: '#a0b8c0' }}>📦</div>
             )}
           </div>
 
           {/* Info */}
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <h1 style={{ fontSize: '1.5rem', flex: 1 }}>{product.name}</h1>
-              <span className={`badge badge-${product.grade}`}>{product.grade} — {GRADE_LABELS[product.grade]}</span>
-            </div>
+            {/* Grade pill */}
+            <span style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '4px 12px',
+              borderRadius: 8,
+              background: gc.bg,
+              color: gc.color,
+              fontSize: '0.78rem',
+              fontWeight: 800,
+              fontFamily: 'JetBrains Mono, monospace',
+              marginBottom: 12,
+            }}>
+              {product.grade} — {GRADE_LABELS[product.grade]}
+            </span>
 
-            <div style={{ fontFamily: 'JetBrains Mono', fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-midnight)', marginBottom: 16 }}>
+            <h1 style={{ fontSize: '1.6rem', fontWeight: 800, lineHeight: 1.2, marginBottom: 16, color: 'var(--color-midnight)' }}>
+              {product.name}
+            </h1>
+
+            {/* Price */}
+            <div style={{
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: '1.5rem',
+              fontWeight: 700,
+              color: 'var(--color-midnight)',
+              marginBottom: 20,
+            }}>
               {formatVND(product.price)}
             </div>
 
+            {/* Battery */}
             {product.battery != null && (
-              <div className="battery-bar-wrap" style={{ marginBottom: 16 }}>
-                <div className="battery-bar" style={{ flex: 'none', width: 120 }}>
-                  <div className="battery-fill" style={{ width: `${product.battery}%` }} />
+              <div style={{
+                background: '#f0f4f5',
+                borderRadius: 12,
+                padding: '12px 16px',
+                marginBottom: 20,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+              }}>
+                <span style={{ fontSize: '0.82rem', color: '#7a9aa5', fontWeight: 600, whiteSpace: 'nowrap' }}>Dung lượng pin</span>
+                <div style={{ flex: 1, height: 6, background: '#d8e4e8', borderRadius: 3 }}>
+                  <div style={{ width: `${product.battery}%`, height: '100%', background: 'var(--color-primary)', borderRadius: 3 }} />
                 </div>
-                <span style={{ fontFamily: 'JetBrains Mono' }}>Pin {product.battery}%</span>
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontWeight: 700, fontSize: '0.95rem', color: 'var(--color-midnight)', whiteSpace: 'nowrap' }}>
+                  {product.battery}%
+                </span>
               </div>
             )}
 
+            {/* Description */}
             {product.description && (
-              <p style={{ lineHeight: 1.6, marginBottom: 16, color: '#444' }}>{product.description}</p>
+              <p style={{ lineHeight: 1.65, color: '#5a7a85', marginBottom: 24, fontSize: '0.93rem' }}>
+                {product.description}
+              </p>
             )}
 
-            <div style={{ marginBottom: 20, fontSize: '0.9rem', color: '#555' }}>
+            {/* Stock */}
+            <div style={{ marginBottom: 24 }}>
               {isSoldOut ? (
-                <span className="sold-out-label">Hết hàng</span>
+                <span className="sold-out-label" style={{ fontSize: '0.88rem', padding: '5px 14px' }}>Hết hàng</span>
               ) : (
-                <span>Còn <strong>{product.stock}</strong> cái</span>
+                <span style={{ fontSize: '0.88rem', color: '#7a9aa5' }}>
+                  Còn <strong style={{ color: 'var(--color-midnight)' }}>{product.stock}</strong> cái trong kho
+                </span>
               )}
             </div>
 
+            {/* Qty + Add */}
             {!isSoldOut && (
-              <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
-                <label style={{ fontWeight: 600, fontSize: '0.9rem' }}>Số lượng</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <button className="btn btn-ghost" style={{ padding: '4px 12px' }} onClick={() => setQty(q => Math.max(1, q - 1))}>−</button>
-                  <span style={{ fontFamily: 'JetBrains Mono', fontSize: '1rem', minWidth: 24, textAlign: 'center' }}>{qty}</span>
-                  <button className="btn btn-ghost" style={{ padding: '4px 12px' }} onClick={() => setQty(q => Math.min(product.stock, q + 1))}>+</button>
+              <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  border: '1.5px solid #d0dde0',
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                }}>
+                  <button
+                    onClick={() => setQty(q => Math.max(1, q - 1))}
+                    style={{ width: 38, height: 44, background: 'none', border: 'none', fontSize: '1.1rem', color: 'var(--color-midnight)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  >−</button>
+                  <span style={{ width: 32, textAlign: 'center', fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>{qty}</span>
+                  <button
+                    onClick={() => setQty(q => Math.min(product.stock, q + 1))}
+                    style={{ width: 38, height: 44, background: 'none', border: 'none', fontSize: '1.1rem', color: 'var(--color-midnight)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                  >+</button>
                 </div>
+
+                <button
+                  className="btn btn-primary"
+                  onClick={handleAdd}
+                  style={{ flex: 1, justifyContent: 'center', fontSize: '0.98rem', height: 44 }}
+                >
+                  {added ? '✓ Đã thêm vào giỏ' : 'Thêm vào giỏ hàng'}
+                </button>
               </div>
             )}
-
-            <button
-              className="btn btn-primary"
-              disabled={isSoldOut}
-              onClick={handleAdd}
-              style={{ minWidth: 180, fontSize: '1rem' }}
-            >
-              {added ? '✓ Đã thêm vào giỏ' : isSoldOut ? 'Hết hàng' : 'Thêm vào giỏ hàng'}
-            </button>
           </div>
         </div>
       </div>
