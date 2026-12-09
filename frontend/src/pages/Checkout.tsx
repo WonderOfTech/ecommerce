@@ -184,7 +184,7 @@ export default function Checkout() {
 
           {/* Order summary */}
           <div style={{ position: 'sticky', top: 76, background: 'var(--color-panel)', borderRadius: 14, padding: 20, boxShadow: '0 1px 4px rgba(7,59,76,0.06)' }}>
-            <h2 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: 14, color: '#7a9aa5', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.78rem' }}>
+            <h2 style={{ fontWeight: 700, marginBottom: 14, color: '#7a9aa5', textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.78rem' }}>
               Đơn hàng của bạn
             </h2>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { fetchOrders, updateOrderStatus } from '../../api'
 import type { Order } from '../../types'
 import { formatVND } from '../../utils'
@@ -59,8 +59,8 @@ export default function AdminOrders() {
           ) : (
             <tbody>
               {orders.map(order => (
-                <>
-                  <tr key={order.id} style={{ borderBottom: '1px solid #f0f4f5', transition: 'background 0.1s' }}
+                <Fragment key={order.id}>
+                  <tr style={{ borderBottom: '1px solid #f0f4f5', transition: 'background 0.1s' }}
                     onMouseEnter={e => (e.currentTarget as HTMLTableRowElement).style.background = '#fafcfd'}
                     onMouseLeave={e => (e.currentTarget as HTMLTableRowElement).style.background = ''}
                   >
@@ -101,7 +101,7 @@ export default function AdminOrders() {
                   </tr>
 
                   {expanded === order.id && (
-                    <tr key={`${order.id}-detail`}>
+                    <tr>
                       <td colSpan={6} style={{ padding: '0', background: '#f8fbfc' }}>
                         <div style={{ padding: '14px 20px 16px', borderBottom: '1px solid #e8f0f2' }}>
                           <div style={{ fontSize: '0.82rem', color: '#7a9aa5', marginBottom: 10 }}>
@@ -123,7 +123,7 @@ export default function AdminOrders() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           )}

@@ -100,7 +100,7 @@ export function AdminProductsSkeleton() {
 export function ProductDetailSkeleton() {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 48, alignItems: 'start' }}>
-      <Skeleton height={0} style={{ paddingBottom: '75%', borderRadius: 16, borderRadius: 16 }} />
+      <Skeleton height={0} style={{ paddingBottom: '75%', borderRadius: 16 }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Skeleton height={22} width="40%" radius={6} />
         <Skeleton height={32} width="90%" />
