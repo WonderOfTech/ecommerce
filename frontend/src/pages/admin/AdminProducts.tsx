@@ -114,7 +114,7 @@ export default function AdminProducts() {
               {needsBattery && (
                 <div style={{ marginBottom: 12 }}>
                   <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Pin (%)</label>
-                  <input type="number" min={0} max={100} value={form.battery ?? ''} onChange={e => setForm(p => ({ ...p, battery: e.target.value ? parseInt(e.target.value) : null }))} />
+                  <input type="number" required min={0} max={100} value={form.battery ?? ''} onChange={e => setForm(p => ({ ...p, battery: e.target.value ? parseInt(e.target.value) : null }))} />
                 </div>
               )}
               <div style={{ marginBottom: 12 }}>

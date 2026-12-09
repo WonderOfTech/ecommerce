@@ -2,6 +2,18 @@ import type { Product, Order } from './types'
 
 const BASE = '/api'
 
+async function errorMessage(res: Response): Promise<string> {
+  const body = await res.json().catch(() => null)
+  const detail = body?.detail
+  if (Array.isArray(detail)) {
+    return detail.map((d: { loc?: unknown[]; msg?: string }) => {
+      const field = d.loc?.slice(1).join('.')
+      return field ? `${field}: ${d.msg}` : d.msg
+    }).join('; ')
+  }
+  return typeof detail === 'string' ? detail : `Request failed (${res.status})`
+}
+
 export async function fetchProducts(params?: {
   search?: string
   category?: string
@@ -29,7 +41,7 @@ export async function createProduct(data: Omit<Product, 'id'>): Promise<Product>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await errorMessage(res))
   return res.json()
 }
 
@@ -39,13 +51,13 @@ export async function updateProduct(id: string, data: Omit<Product, 'id'>): Prom
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await errorMessage(res))
   return res.json()
 }
 
 export async function deleteProduct(id: string): Promise<void> {
   const res = await fetch(`${BASE}/products/${id}`, { method: 'DELETE' })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await errorMessage(res))
 }
 
 export interface PlaceOrderInput {
@@ -62,10 +74,7 @@ export async function placeOrder(data: PlaceOrderInput): Promise<{ id: string; c
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Unknown error' }))
-    throw new Error(err.detail || 'Order failed')
-  }
+  if (!res.ok) throw new Error(await errorMessage(res))
   return res.json()
 }
 
@@ -85,7 +94,7 @@ export async function updateOrderStatus(id: string, status: string): Promise<Ord
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status }),
   })
-  if (!res.ok) throw new Error(await res.text())
+  if (!res.ok) throw new Error(await errorMessage(res))
   return res.json()
 }
 

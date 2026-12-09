@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Challenge: the Take Ownership web shop in 90 minutes with Kiro
 
 ![Take Ownership Build Challenge, 90 minutes with Kiro, Watch & Build Party Ho Chi Minh City](assets/cover.jpg)
@@ -105,7 +104,3 @@ If time runs short, put success criteria 1, 3, 4 and 5 first.
 ## Credits
 
 The device photos come from Wikimedia Commons, each under its own license listed in [`seed/images/CREDITS.md`](seed/images/CREDITS.md). The cover image is AI-generated. AgentWorks is by its own authors at https://github.com/the-khiem7/AgentWorks.
-=======
-# ecommerce
-E-commerce website built with [tech stack của bạn]
->>>>>>> c17fb049adff26f63bcd39928a2655e3a2e910bb

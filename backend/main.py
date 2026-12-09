@@ -1,11 +1,11 @@
 import uuid
 from pathlib import Path
 from datetime import datetime
-from typing import Optional
+from typing import Annotated, Literal, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select, insert, update, delete, func
 
 from .database import engine, products_table, orders_table, order_lines_table, ensure_seeded
@@ -40,15 +40,27 @@ def row_to_product(row) -> dict:
 
 # ── products ─────────────────────────────────────────────────────────────────
 
+CATEGORIES_WITH_BATTERY = {"laptop", "dien-thoai", "may-tinh-bang"}
+NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
 class ProductIn(BaseModel):
-    name: str
-    category: str
-    grade: str
-    battery: Optional[int] = None
-    price: float
-    stock: int
+    name: NonEmptyStr
+    category: Literal["laptop", "dien-thoai", "may-tinh-bang", "phu-kien"]
+    grade: Literal["A", "B", "C", "Parts"]
+    battery: Optional[int] = Field(default=None, ge=0, le=100)
+    price: float = Field(ge=0)
+    stock: int = Field(ge=0)
     description: Optional[str] = None
     image: Optional[str] = None
+
+    @model_validator(mode="after")
+    def check_battery(self):
+        if self.category in CATEGORIES_WITH_BATTERY:
+            if self.battery is None:
+                raise ValueError("battery is required for laptops, phones and tablets")
+        else:
+            self.battery = None
+        return self
 
 @app.get("/api/products")
 def list_products(
@@ -118,14 +130,24 @@ def delete_product(product_id: str):
 
 class OrderLineIn(BaseModel):
     product_id: str
-    quantity: int
+    quantity: int = Field(ge=1)
 
 class OrderIn(BaseModel):
-    customer_name: str
-    customer_phone: str
-    customer_email: str
-    customer_address: str
-    lines: list[OrderLineIn]
+    customer_name: NonEmptyStr
+    customer_phone: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^0\d{9}$")]
+    customer_email: Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")]
+    customer_address: NonEmptyStr
+    lines: list[OrderLineIn] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_unique_products(self):
+        ids = [line.product_id for line in self.lines]
+        if len(ids) != len(set(ids)):
+            raise ValueError("each product may appear only once in an order")
+        return self
+
+class OrderStatusIn(BaseModel):
+    status: Literal["New", "Shipping", "Completed", "Cancelled"]
 
 @app.post("/api/orders", status_code=201)
 def create_order(order: OrderIn):
@@ -232,10 +254,8 @@ def get_order(order_id: str):
     return o
 
 @app.patch("/api/orders/{order_id}/status")
-def update_order_status(order_id: str, body: dict):
-    new_status = body.get("status")
-    if new_status not in ["New", "Shipping", "Completed", "Cancelled"]:
-        raise HTTPException(status_code=400, detail="Invalid status")
+def update_order_status(order_id: str, body: OrderStatusIn):
+    new_status = body.status
 
     with engine.begin() as conn:
         row = conn.execute(

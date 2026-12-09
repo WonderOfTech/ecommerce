@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useRef, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useCart } from '../CartContext'
 import { placeOrder } from '../api'
 import { formatVND, calcShipping, validatePhone, validateEmail } from '../utils'
@@ -71,14 +71,16 @@ export default function Checkout() {
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
+  // Set once the order is placed, so emptying the cart does not bounce the
+  // customer back to the home page before the confirmation page opens.
+  const placedRef = useRef(false)
 
   const subtotal = items.reduce((s, i) => s + i.product.price * i.quantity, 0)
   const shipping = calcShipping(subtotal)
   const total = subtotal + shipping
 
-  if (items.length === 0) {
-    navigate('/')
-    return null
+  if (items.length === 0 && !placedRef.current) {
+    return <Navigate to="/" replace />
   }
 
   function validate(): boolean {
@@ -109,9 +111,10 @@ export default function Checkout() {
         ...form,
         lines: items.map(i => ({ product_id: i.product.id, quantity: i.quantity })),
       })
+      placedRef.current = true
+      navigate('/order-confirmed', { state: result })
       clearCart()
       showToast('Đặt hàng thành công!')
-      navigate('/order-confirmed', { state: result })
     } catch (err: unknown) {
       setServerError(err instanceof Error ? err.message : 'Đặt hàng thất bại')
     } finally {

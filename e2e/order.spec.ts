@@ -4,7 +4,7 @@ test('place an order end to end', async ({ page }) => {
   await page.goto('/')
 
   // Home page shows products
-  await expect(page.locator('h1')).toContainText('Thiết bị')
+  await expect(page.locator('h1')).toContainText(/thiết bị/i)
 
   // Click on first in-stock product (MacBook Air M1)
   await page.getByText('MacBook Air M1').first().click()
