@@ -1,4 +1,7 @@
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, Outlet } from 'react-router-dom'
+import { ADMIN_SIGNED_OUT_EVENT, clearAdminToken, fetchAdminSession } from '../../api'
+import AdminLogin from './AdminLogin'
 
 const NAV = [
   { to: '/admin', label: 'Tổng quan', icon: '📊', exact: true },
@@ -8,6 +11,35 @@ const NAV = [
 
 export default function AdminLayout() {
   const location = useLocation()
+  // null while checking; otherwise whether sign-in is enabled and done.
+  const [session, setSession] = useState<{ required: boolean; signed_in: boolean } | null>(null)
+  const [sessionError, setSessionError] = useState('')
+
+  const checkSession = useCallback(() => {
+    setSessionError('')
+    fetchAdminSession()
+      .then(setSession)
+      .catch(() => setSessionError('Không kết nối được máy chủ'))
+  }, [])
+
+  useEffect(() => {
+    checkSession()
+    window.addEventListener(ADMIN_SIGNED_OUT_EVENT, checkSession)
+    return () => window.removeEventListener(ADMIN_SIGNED_OUT_EVENT, checkSession)
+  }, [checkSession])
+
+  function signOut() {
+    clearAdminToken()
+    checkSession()
+  }
+
+  if (sessionError) {
+    return <main style={{ padding: '60px 24px', textAlign: 'center' }}>{sessionError}</main>
+  }
+  if (!session) return null
+  if (session.required && !session.signed_in) {
+    return <AdminLogin onSignedIn={checkSession} />
+  }
 
   function isActive(to: string, exact: boolean) {
     return exact ? location.pathname === to : location.pathname.startsWith(to)
@@ -83,6 +115,19 @@ export default function AdminLayout() {
 
         {/* Back to store */}
         <div style={{ padding: '12px 8px', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+          {session.required && (
+            <button
+              type="button"
+              onClick={signOut}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                padding: '9px 18px', borderRadius: 10, border: 'none', background: 'transparent',
+                fontSize: '0.85rem', color: 'rgba(205,216,219,0.5)', cursor: 'pointer', fontFamily: 'inherit',
+              }}
+            >
+              <span>⎋</span> Đăng xuất
+            </button>
+          )}
           <Link
             to="/"
             style={{

@@ -1,13 +1,15 @@
+import time
 import uuid
 from pathlib import Path
 from datetime import datetime
 from typing import Annotated, Literal, Optional
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints, model_validator
 from sqlalchemy import select, insert, update, delete, func
 
+from . import auth
 from .database import engine, products_table, orders_table, order_lines_table, ensure_seeded
 
 app = FastAPI(title="Take Ownership API")
@@ -25,6 +27,7 @@ app.mount("/seed", StaticFiles(directory=str(SEED_DIR)), name="seed")
 
 @app.on_event("startup")
 def startup():
+    auth.check_config()
     ensure_seeded()
 
 # ── helpers ──────────────────────────────────────────────────────────────────
@@ -96,7 +99,7 @@ def get_product(product_id: str):
         raise HTTPException(status_code=404, detail="Product not found")
     return row_to_product(row)
 
-@app.post("/api/products", status_code=201)
+@app.post("/api/products", status_code=201, dependencies=[Depends(auth.require_admin)])
 def create_product(product: ProductIn):
     new_id = "d" + str(uuid.uuid4())[:8]
     data = product.model_dump()
@@ -105,7 +108,7 @@ def create_product(product: ProductIn):
         conn.execute(insert(products_table).values(**data))
     return {"id": new_id, **data}
 
-@app.put("/api/products/{product_id}")
+@app.put("/api/products/{product_id}", dependencies=[Depends(auth.require_admin)])
 def update_product(product_id: str, product: ProductIn):
     with engine.begin() as conn:
         result = conn.execute(
@@ -117,7 +120,7 @@ def update_product(product_id: str, product: ProductIn):
         raise HTTPException(status_code=404, detail="Product not found")
     return {"id": product_id, **product.model_dump()}
 
-@app.delete("/api/products/{product_id}", status_code=204)
+@app.delete("/api/products/{product_id}", status_code=204, dependencies=[Depends(auth.require_admin)])
 def delete_product(product_id: str):
     with engine.begin() as conn:
         result = conn.execute(
@@ -204,7 +207,7 @@ def create_order(order: OrderIn):
 
     return {"id": order_id, "code": code, "total": total, "shipping_fee": shipping_fee}
 
-@app.get("/api/orders")
+@app.get("/api/orders", dependencies=[Depends(auth.require_admin)])
 def list_orders():
     with engine.connect() as conn:
         rows = conn.execute(
@@ -238,7 +241,7 @@ def lookup_orders(phone: str = Query(...)):
             result.append(o)
     return result
 
-@app.get("/api/orders/{order_id}")
+@app.get("/api/orders/{order_id}", dependencies=[Depends(auth.require_admin)])
 def get_order(order_id: str):
     with engine.connect() as conn:
         row = conn.execute(
@@ -253,7 +256,7 @@ def get_order(order_id: str):
         o["lines"] = [row_to_product(l) for l in lines]
     return o
 
-@app.patch("/api/orders/{order_id}/status")
+@app.patch("/api/orders/{order_id}/status", dependencies=[Depends(auth.require_admin)])
 def update_order_status(order_id: str, body: OrderStatusIn):
     new_status = body.status
 
@@ -285,9 +288,32 @@ def update_order_status(order_id: str, body: OrderStatusIn):
 
     return {"id": order_id, "status": new_status}
 
+# ── admin sign-in ──────────────────────────────────────────────────────────────
+
+class LoginIn(BaseModel):
+    password: str
+
+@app.get("/api/admin/session")
+def admin_session(authorization: Optional[str] = Header(default=None)):
+    """Tells the frontend whether sign-in is needed and whether it has it."""
+    required = auth.admin_password() is not None
+    scheme, _, token = (authorization or "").partition(" ")
+    signed_in = not required or (scheme.lower() == "bearer" and auth.token_valid(token))
+    return {"required": required, "signed_in": signed_in}
+
+@app.post("/api/admin/login")
+def admin_login(body: LoginIn):
+    if auth.admin_password() is None:
+        raise HTTPException(status_code=400, detail="Admin sign-in is not enabled")
+    if not auth.password_matches(body.password):
+        time.sleep(1)  # slow down password guessing
+        raise HTTPException(status_code=401, detail="Wrong password")
+    token, expiry = auth.issue_token()
+    return {"token": token, "expires_at": expiry}
+
 # ── admin overview ─────────────────────────────────────────────────────────────
 
-@app.get("/api/admin/overview")
+@app.get("/api/admin/overview", dependencies=[Depends(auth.require_admin)])
 def admin_overview():
     with engine.connect() as conn:
         revenue_row = conn.execute(
@@ -307,3 +333,23 @@ def admin_overview():
         "order_count": order_count,
         "low_stock": [row_to_product(r) for r in low_stock],
     }
+
+# ── frontend (production) ─────────────────────────────────────────────────────
+# After `npm run build`, serve the built React app from the same server, so one
+# process hosts both the shop and its API. Any path that isn't an API route or
+# a real file gets index.html, letting React Router handle it. In development
+# the dist folder is absent and Vite serves the frontend instead.
+
+FRONTEND_DIST = Path(__file__).parent.parent / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    from fastapi.responses import FileResponse
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST.resolve()):
+            return FileResponse(candidate)
+        return FileResponse(FRONTEND_DIST / "index.html")

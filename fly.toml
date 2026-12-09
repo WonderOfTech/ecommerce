@@ -1,0 +1,28 @@
+# Fly.io config. Change `app` to a unique name, then see DEPLOY.md.
+app = "take-ownership-shop"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  DATABASE_URL = "/data/shop.db"
+  PORT = "8080"
+
+# Persistent disk for the SQLite database (create it once: see DEPLOY.md).
+[mounts]
+  source = "shop_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # SQLite lives on one volume, so run exactly one machine and keep it up.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -6,6 +6,8 @@ import { defineConfig } from '@playwright/test'
 const API_PORT = 8001
 const WEB_PORT = 5174
 const E2E_DB = 'data/e2e.db'
+// Test-only admin password, so the e2e tests also cover admin sign-in.
+export const E2E_ADMIN_PASSWORD = 'e2e-admin-password'
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,7 +19,7 @@ export default defineConfig({
     {
       command: `uv run python -c "from backend.database import seed_db; seed_db()" && uv run uvicorn backend.main:app --port ${API_PORT}`,
       port: API_PORT,
-      env: { DATABASE_URL: E2E_DB },
+      env: { DATABASE_URL: E2E_DB, ADMIN_PASSWORD: E2E_ADMIN_PASSWORD },
       reuseExistingServer: false,
       timeout: 60000,
     },
